@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Schema;
-
+use Illuminate\Support\Facades\Event;
+use App\Events\ActivityLogged;
+use App\Listeners\LogActivity;
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -20,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Event::listen(ActivityLogged::class, LogActivity::class);
         Schema::defaultStringLength(191);
     }
 }

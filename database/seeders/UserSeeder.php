@@ -15,7 +15,7 @@ class UserSeeder extends Seeder
             'email' => 'vagefipouya@yahoo.com',
             'username' => 'vagefipouya',
             'email_verified_at' => now(),
-            'password' => Hash::make('Slimshady123@#$'),
+            'password' => Hash::make('Godfather1@#$'),
             'super_user' => 1
         ]);
     }

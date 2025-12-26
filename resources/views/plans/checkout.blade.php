@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Complete your purchase - TechServices">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Checkout | TechServices</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -532,11 +533,11 @@
                 <h5>Quick Links</h5>
                 <ul class="list-unstyled">
                     <li><a href="{{ url('/') }}" class="text-white text-decoration-none">Home</a></li>
-                    <li><a href="https://pouyait.com/" class="text-white text-decoration-none">Resume</a></li>
-                    <li><a href="https://pouyait.com/services" class="text-white text-decoration-none">Services</a></li>
-                    <li><a href="https://pouyait.com/about" class="text-white text-decoration-none">About Us</a></li>
-                    <li><a href="https://pouyait.com/blog" class="text-white text-decoration-none">Blog</a></li>
-                    <li><a href="https://pouyait.com/contact" class="text-white text-decoration-none">Contact</a></li>
+                    <li><a href="{{ env('personal_main') }}" class="text-white text-decoration-none">Resume</a></li>
+                    <li><a href="{{ env('personal_link') }}/services" class="text-white text-decoration-none">Services</a></li>
+                    <li><a href="{{ env('personal_link') }}/about" class="text-white text-decoration-none">About Us</a></li>
+                    <li><a href="{{ env('personal_link') }}/blog" class="text-white text-decoration-none">Blog</a></li>
+                    <li><a href="{{ env('personal_link') }}/contact" class="text-white text-decoration-none">Contact</a></li>
                 </ul>
             </div>
             <div class="col-lg-4 mb-4">
@@ -549,7 +550,7 @@
         </div>
         <div class="row">
             <div class="col-12 text-center">
-                <p>&copy; 2023 TechServices. All rights reserved.</p>
+                <p>&copy; 2025 TechServices. All rights reserved.</p>
             </div>
         </div>
     </div>
@@ -565,42 +566,96 @@
     </div>
 </div>
 
+<div class="modal fade" id="processingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content p-4 text-center">
+            <div class="spinner-border" role="status" style="width:3rem;height:3rem"></div>
+            <div id="processingText" class="mt-3">Processing your payment...</div>
+            <div id="processingAction" class="mt-3" style="display:none;">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-    // Cart data from localStorage
+    const CSRF_TOKEN = "{{ csrf_token() }}";
+    const PAYMENT_START_URL = "{{ route('payment.start') }}";
+    const BASE_URL = "{{ app()->environment('production') ? env('APP_URL') : 'http://localhost:8000' }}";
+
     let cart = JSON.parse(localStorage.getItem('cart')) || [];
 
-    // Function to get correct image URL
     function getImageUrl(imageName) {
-        // Use Laravel asset helper for the correct path
-        return `http://localhost:8000/products/${imageName}`;
+        return `${BASE_URL}/products/${imageName}`;
     }
 
-    // Initialize checkout page
-    document.addEventListener('DOMContentLoaded', function() {
+    document.addEventListener('DOMContentLoaded', () => {
         updateOrderSummary();
         updateCartCount();
         setupPaymentMethods();
 
-        // Use event delegation for remove buttons
-        document.getElementById('orderSummary').addEventListener('click', function(e) {
-            if (e.target.closest('.remove-item')) {
-                const itemId = e.target.closest('.remove-item').getAttribute('data-id');
+        // Remove item from cart using event delegation
+        document.getElementById('orderSummary').addEventListener('click', e => {
+            const removeBtn = e.target.closest('.remove-item');
+            if (removeBtn) {
+                const itemId = removeBtn.getAttribute('data-id');
                 removeFromCart(itemId);
             }
         });
 
-        // Proceed to payment button handler
-        document.getElementById('proceedToPayment').addEventListener('click', function() {
-            if (validateForm()) {
-                // In a real application, you would submit the form data to your server
-                // For this demo, we'll just show an alert
-                const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
-                alert(`Proceeding to ${paymentMethod} payment...`);
+        // Handle checkout
+        document.getElementById('proceedToPayment').addEventListener('click', () => {
+            if (!validateForm()) return;
 
-                // Here you would redirect to the payment gateway
-                // window.location.href = `/payment/${paymentMethod}`;
-            }
+            const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked').value;
+
+            const processingModalEl = document.getElementById('processingModal');
+            const processingModal = new bootstrap.Modal(processingModalEl);
+            const processingText = document.getElementById('processingText');
+            const processingAction = document.getElementById('processingAction');
+
+            processingText.textContent = `Proceeding to ${paymentMethod} payment...`;
+            processingAction.style.display = 'none';
+            processingModal.show();
+
+            // Send payload
+            setTimeout(() => {
+                const payload = {
+                    paymentMethod: paymentMethod,
+                    cart: cart,
+                    firstName: document.getElementById('firstName').value,
+                    lastName: document.getElementById('lastName').value,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value,
+                    _token: CSRF_TOKEN
+                };
+
+                fetch(PAYMENT_START_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRF-TOKEN": CSRF_TOKEN,
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                })
+                    .then(async res => {
+                        const data = await res.json().catch(() => ({}));
+                        if (res.ok && data.success && data.redirect_url) {
+                            window.location.href = data.redirect_url;
+                        } else {
+                            processingText.textContent = data.message || 'Failed to start payment. Please try again.';
+                            processingAction.style.display = 'block';
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        processingText.textContent = 'Network error. Please try again.';
+                        processingAction.style.display = 'block';
+                    });
+            }, 500); // slightly shorter delay for UX
         });
     });
 

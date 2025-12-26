@@ -46,7 +46,7 @@
 <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top">
     <div class="container">
         <a class="navbar-brand" href="{{ env('APP_URL') }}">
-            <i class="fas fa-laptop-code me-2"></i>TechServices
+            <i class="fas fa-laptop-code me-2"></i>WebTools
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
                 aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,11 +55,11 @@
         <div class="collapse navbar-collapse" id="navbarContent">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link active" href="/">Home</a></li>
-                <li class="nav-item"><a class="nav-link" href="https://pouyait.com/">Resume</a></li>
-                <li class="nav-item"><a class="nav-link" href="https://pouyait.com/services">Services</a></li>
-                <li class="nav-item"><a class="nav-link" href="https://pouyait.com/about">About</a></li>
-                <li class="nav-item"><a class="nav-link" href="https://pouyait.com/blog">Blog</a></li>
-                <li class="nav-item"><a class="nav-link" href="https://pouyait.com/contact">Contact</a></li>
+{{--                <li class="nav-item"><a class="nav-link" href="{{ env('personal_main') }}">Resume</a></li>--}}
+{{--                <li class="nav-item"><a class="nav-link" href="{{ env('personal_main') }}/services">Services</a></li>--}}
+{{--                <li class="nav-item"><a class="nav-link" href="{{ env('personal_main') }}/about">About</a></li>--}}
+                <li class="nav-item"><a class="nav-link" href="{{ env('personal_main') }}/blog">Blog</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ env('personal_main') }}/contact">Contact</a></li>
             </ul>
 {{--            <form class="d-flex nav-search-form me-3" role="search">--}}
 {{--                <div class="input-group">--}}
@@ -150,19 +150,28 @@
             @foreach ($products as $product)
                 <div class="col-md-6 col-lg-3 mb-4">
                     <div class="product-card">
-                        <img src="{{ asset('products/' . $product->image) }}" class="product-image" alt="{{ $product->name }}">
-                        <div class="card-body">
-                            <h5 class="card-title">{{ $product->name }}</h5>
-                            <p class="card-text">{{ Str::limit($product->description, 100) }}</p>
-                            <p class="product-price">${{ number_format($product->price, 2) }}</p>
-                            <button class="btn btn-primary w-100 add-to-cart"
-                                    data-id="{{ $product->id }}"
-                                    data-name="{{ $product->name }}"
-                                    data-price="{{ $product->price }}"
-                                    data-image="{{ asset('products/' . $product->image) }}">
-                                Add to Cart
-                            </button>
-                        </div>
+                        <a href="{{ route('products.show', $product->id) }}" style="text-decoration: none;">
+
+                            <img src="{{ asset('products/' . $product->image) }}" class="product-image" alt="{{ $product->name }}">
+                            <div class="card-body">
+                                <h5 class="card-title">{{ $product->name }}</h5>
+                                <p class="card-text">{{ Str::limit($product->description, 100) }}</p>
+                                <p class="product-price">${{ number_format($product->price, 2) }}</p>
+                                <button class="btn btn-primary w-100 add-to-cart"
+                                        data-id="{{ $product->id }}"
+                                        data-name="{{ $product->name }}"
+                                        data-price="{{ $product->price }}"
+                                        data-image="{{ asset('products/' . $product->image) }}">
+                                    Add to Cart
+                                </button>
+                                @php
+                                    $filename = "chat-room.jpg";
+                                    $nameOnly = pathinfo($filename, PATHINFO_FILENAME);
+                                @endphp
+
+                                <a href="/{{ $nameOnly }}/demo" class="btn btn-outline-info btn-large w-100 btn-block">Preview</a>
+                            </div>
+                        </a>
                     </div>
                 </div>
             @endforeach

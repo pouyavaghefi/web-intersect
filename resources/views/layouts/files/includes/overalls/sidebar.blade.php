@@ -5,89 +5,121 @@
             <h4>Storage Overview</h4>
         </div>
         <div class="sidebar-content">
-            <div id="justgage_five" class="mb-3"></div>
+{{--            <div id="justgage_five" class="mb-3"></div>--}}
             <div>
                 <div class="list-group list-group-flush mb-3">
+
+                    <!-- Images -->
                     <a href="#" class="list-group-item px-0 d-flex align-items-center">
-                        <div class="mr-3">
+                        <div class="me-3">
                             <figure class="avatar">
-                                        <span class="avatar-title bg-primary-bright text-primary rounded">
-                                            <i class="ti-image"></i>
-                                        </span>
+                    <span class="avatar-title bg-primary-bright text-primary rounded">
+                        <i class="fa-solid fa-image"></i>
+                    </span>
                             </figure>
                         </div>
                         <div class="flex-grow-1">
                             <p class="mb-0">Images</p>
-                            <span class="small text-muted">259 Files</span>
+                            <span class="small text-muted">{{ $fileStats['images']['count'] ?? 0 }} Files</span>
                         </div>
                         <div>
-                            <h5 class="text-primary">15.7 GB</h5>
+                            <h5 class="text-primary">{{ $fileStats['images']['sizeDisplay'] ?? '0 B' }}</h5>
                         </div>
                     </a>
+
+                    <!-- Videos -->
                     <a href="#" class="list-group-item px-0 d-flex align-items-center">
-                        <div class="mr-3">
+                        <div class="me-3">
                             <figure class="avatar">
-                                        <span class="avatar-title bg-primary-bright text-primary rounded">
-                                            <i class="ti-control-play"></i>
-                                        </span>
+                    <span class="avatar-title bg-primary-bright text-primary rounded">
+                        <i class="fa-solid fa-play"></i>
+                    </span>
                             </figure>
                         </div>
                         <div class="flex-grow-1">
                             <p class="mb-0">Videos</p>
-                            <span class="small text-muted">8 Files</span>
+                            <span class="small text-muted">{{ $fileStats['videos']['count'] ?? 0 }} Files</span>
                         </div>
                         <div>
-                            <h5 class="text-primary">20 GB</h5>
+                            <h5 class="text-primary">{{ $fileStats['videos']['sizeDisplay'] ?? '0 B' }}</h5>
                         </div>
                     </a>
+
+                    <!-- Documents -->
                     <a href="#" class="list-group-item px-0 d-flex align-items-center">
-                        <div class="mr-3">
+                        <div class="me-3">
                             <figure class="avatar">
-                                        <span class="avatar-title bg-primary-bright text-primary rounded">
-                                            <i class="ti-files"></i>
-                                        </span>
+                    <span class="avatar-title bg-primary-bright text-primary rounded">
+                        <i class="fa-solid fa-file-lines"></i>
+                    </span>
                             </figure>
                         </div>
                         <div class="flex-grow-1">
                             <p class="mb-0">Documents</p>
-                            <span class="small text-muted">46 Files</span>
+                            <span class="small text-muted">{{ $fileStats['documents']['count'] ?? 0 }} Files</span>
                         </div>
                         <div>
-                            <h5 class="text-primary">10.5 GB</h5>
+                            <h5 class="text-primary">{{ $fileStats['documents']['sizeDisplay'] ?? '0 B' }}</h5>
                         </div>
                     </a>
+
+                    <!-- Other Files -->
                     <a href="#" class="list-group-item px-0 d-flex align-items-center">
-                        <div class="mr-3">
+                        <div class="me-3">
                             <figure class="avatar">
-                                        <span class="avatar-title bg-primary-bright text-primary rounded">
-                                            <i class="ti-file"></i>
-                                        </span>
+                    <span class="avatar-title bg-primary-bright text-primary rounded">
+                        <i class="fa-solid fa-file"></i>
+                    </span>
                             </figure>
                         </div>
                         <div class="flex-grow-1">
                             <p class="mb-0">Other Files</p>
-                            <span class="small text-muted">50 Files</span>
+                            <span class="small text-muted">{{ $fileStats['other']['count'] ?? 0 }} Files</span>
                         </div>
                         <div>
-                            <h5 class="text-primary">2.8 GB</h5>
+                            <h5 class="text-primary">{{ $fileStats['other']['sizeDisplay'] ?? '0 B' }}</h5>
                         </div>
                     </a>
+
+                    <!-- Trash -->
+                    <a href="/file-manager/trashes" class="list-group-item px-0 d-flex align-items-center">
+                        <div class="me-3">
+                            <figure class="avatar">
+                                <span class="avatar-title bg-primary-bright text-primary rounded">
+                                    <i class="fa-solid fa-trash"></i>
+                                </span>
+                            </figure>
+                        </div>
+                        <div class="flex-grow-1">
+                            <p class="mb-0">Trash</p>
+                            <span class="small text-muted">{{ $fileStats['trash']['count'] ?? 0 }} Files</span>
+                        </div>
+                        <div>
+                            <h5 class="text-primary">{{ $fileStats['trash']['sizeDisplay'] ?? '0 B' }}</h5>
+                        </div>
+                    </a>
+
+
                 </div>
             </div>
-            <div class="card border shadow-none">
-                <div class="card-body text-center">
-                    <img class="img-fluid mb-3" src="./file-manager/assets/media/svg/upgrade.svg" alt="upgrade">
-                    <h5>Get an Upgrade</h5>
-                    <p class="text-muted">Get additional 500 GB space for your documents and files. Unlock now
-                        for more space.</p>
-                    <button class="btn btn-primary">Upgrade</button>
-                </div>
-            </div>
+
+            {{--            <div class="card border shadow-none">--}}
+{{--                <div class="card-body text-center">--}}
+{{--                    <img class="img-fluid mb-3" src="{{ asset('file-manager/assets/media/svg') }}/upgrade.svg" alt="upgrade">--}}
+{{--                    <h5>Get an Upgrade</h5>--}}
+{{--                    <p class="text-muted">Get additional 500 GB space for your documents and files. Unlock now for more space.</p>--}}
+{{--                    <button class="btn btn-primary">Upgrade</button>--}}
+{{--                </div>--}}
+{{--            </div>--}}
         </div>
         <div class="sidebar-footer">
-            <button class="btn btn-lg btn-block btn-outline-primary">
-                <i class="fa fa-cloud-upload mr-3"></i> Upload
-            </button>
+            <a href="/file-manager/upload"
+               class="btn btn-lg btn-block
+                {{ request()->is('file-manager/upload')
+                ? 'btn-primary text-white'
+                : 'btn-outline-primary' }}">
+                <i class="fa-solid fa-cloud-arrow-up me-2"></i> &nbsp;Upload
+            </a>
         </div>
     </div>
     <!-- ./ Sidebar - Storage -->
@@ -97,14 +129,14 @@
         <div class="sidebar-header">
             <h4>View Detail</h4>
             <a href="#" class="btn btn-light btn-floating sidebar-close-btn">
-                <i class="ti-angle-right"></i>
+                <i class="fa-solid fa-angle-right"></i>
             </a>
         </div>
         <div class="sidebar-content">
             <figure class="avatar mb-4">
-                        <span class="avatar-title bg-info-bright text-info rounded-pill">
-                            <i class="ti-file"></i>
-                        </span>
+                <span class="avatar-title bg-info-bright text-info rounded-pill">
+                    <i class="fa-solid fa-file"></i>
+                </span>
             </figure>
             <div class="row mb-3">
                 <div class="col-md-5">File name:</div>
@@ -133,7 +165,7 @@
         </div>
         <div class="sidebar-footer">
             <button class="btn btn-lg btn-block btn-primary">
-                <i class="ti-share mr-3"></i> Share
+                <i class="fa-solid fa-share me-2"></i> Share
             </button>
         </div>
     </div>
@@ -144,7 +176,7 @@
         <div class="sidebar-header">
             <h4>Settings</h4>
             <a href="#" class="btn btn-light btn-floating sidebar-close-btn">
-                <i class="ti-angle-right"></i>
+                <i class="fa-solid fa-angle-right"></i>
             </a>
         </div>
         <div class="sidebar-content">
@@ -182,8 +214,7 @@
                 <li class="list-group-item pl-0 pr-0">
                     <div class="custom-control custom-switch">
                         <input type="checkbox" class="custom-control-input" id="customSwitch6">
-                        <label class="custom-control-label" for="customSwitch6">Enable report
-                            generation.</label>
+                        <label class="custom-control-label" for="customSwitch6">Enable report generation.</label>
                     </div>
                 </li>
             </ul>

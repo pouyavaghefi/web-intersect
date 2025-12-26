@@ -139,27 +139,27 @@
     $(this).find("th, td").css("flex-basis", rowGrow);
   }); //------------------- Methods -------------------
 
-  if ($('#justgage_five').length) {
-    new JustGage({
-      id: 'justgage_five',
-      value: 35,
-      minTxt: " ",
-      min: 0,
-      max: 100,
-      maxTxt: " ",
-      symbol: '%',
-      label: "Storage Usage",
-      gaugeWidthScale: 0.7,
-      counter: true,
-      relativeGaugeSize: true,
-      levelColors: ['#4c62df'],
-      gaugeColor: body_.hasClass('dark') ? '#313237' : '#f3f3f3',
-      valueFontColor: body_.hasClass('dark') ? '#d4d4d4' : 'black',
-      valueFontFamily: 'Josefin Sans'
-    });
-  }
+    if ($('#justgage_five').length) {
+        new JustGage({
+            id: 'justgage_five',
+            value: 0,  // set to 0
+            minTxt: " ",
+            min: 0,
+            max: 100,
+            maxTxt: " ",
+            symbol: '%',
+            label: "Storage Usage",
+            gaugeWidthScale: 0.7,
+            counter: true,
+            relativeGaugeSize: true,
+            levelColors: ['#4c62df'],
+            gaugeColor: body_.hasClass('dark') ? '#313237' : '#f3f3f3',
+            valueFontColor: body_.hasClass('dark') ? '#d4d4d4' : 'black',
+            valueFontFamily: 'Josefin Sans'
+        });
+    }
 
-  $.createOverlay = function () {
+    $.createOverlay = function () {
     if ($('.overlay').length < 1) {
       body_.addClass('no-scroll').append('<div class="overlay"></div>');
       $('.overlay').addClass('show');
