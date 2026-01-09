@@ -7,16 +7,34 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Dashboard\DashboardController;
 
 Route::get('/', function () {
-    $products = \App\Models\Product::all();
+    $products = \App\Models\Product::where('show',1)->get();
     $sliders = \App\Models\Slider::all();
 
     return view('plans.membership', compact('products','sliders'));
 });
 
-Route::get('/products/show', function () {
-   dd(2);
+Route::prefix('products')->group(function () {
 
-})->name('products.show');
+    Route::get('/', function () {
+        $products = \App\Models\Product::where('show', 1)->get();
+        $sliders  = \App\Models\Slider::all();
+
+        return view('plans.membership', compact('products', 'sliders'));
+    })->name('products.show');
+
+    Route::get('/demo/{prev_addr}', function ($prev_addr) {
+        $product = \App\Models\Product::where('prev_addr', $prev_addr)
+            ->where('show', 1)
+            ->firstOrFail();
+
+        if ($product->image === 'file-manager.jpg') {
+            return view('services.file-manager', compact('product'));
+        }
+
+        abort(404);
+    })->name('products.demo');
+
+});
 
 Route::get('/user/logout',function(){
     \Illuminate\Support\Facades\Auth::logout();
@@ -167,8 +185,8 @@ Route::middleware([
     'verified',
 
 ])->group(function () {
-    Route::get('/dashboard',[DashboardController::class,'index'])->name('dashboard');
-    Route::get('/dashboard/orders',[DashboardController::class,'orders'])->name('dashboard');
+    Route::get('/panel',[DashboardController::class,'index'])->name('dashboard');
+    Route::get('/panel/orders',[DashboardController::class,'orders'])->name('dashboard');
 });
 
 require __DIR__ . '/chat.php';

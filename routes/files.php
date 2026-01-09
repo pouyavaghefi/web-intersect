@@ -55,4 +55,4 @@ Route::prefix('file-manager')->name('file-manager.')->middleware('auth')->group(
 Route::get('/logout', function () {
     Auth::logout();
     return redirect('/');
-})->name('logout');
+})->name('logoutOfFiles');

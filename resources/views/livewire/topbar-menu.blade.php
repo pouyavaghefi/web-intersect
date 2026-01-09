@@ -1,13 +1,23 @@
 @php
-    function owns($productId) {
-        return DB::table('order_items')
-            ->join('orders', 'order_items.order_id', '=', 'orders.ord_id')
-            ->where('orders.ord_creator_id', Auth::id()) // <-- use ord_creator_id
-            ->where('order_items.product_id', $productId)
-            ->exists();
-    }
+    use App\Models\Product;
+    use Illuminate\Support\Facades\Auth;
 
     $url = config('app.url');
+
+    // Map prev_addr to routes
+    $routeMap = [
+        'chat-room' => $url.'/',
+        'file-manager-social-network' => $url.'/file-manager/home',
+        'resume-maker' => $url.'/resumes',
+        'survey-builder' => $url.'/surveys',
+        'code-reminder' => $url.'/codes',
+        // add more mappings as needed
+    ];
+
+    // Get all products the user owns
+    $ownedProducts = Product::where('show', 1)
+        ->get()
+        ->filter(fn($product) => owns($product->id));
 @endphp
 
 <nav x-data="{ open: @entangle('open') }" class="bg-white border-b border-gray-100">
@@ -23,109 +33,20 @@
 
             <!-- Desktop Links -->
             <div class="hidden sm:flex sm:items-center sm:ml-10 space-x-4">
-
                 <a href="{{ route('dashboard') }}"
                    class="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">
                     Dashboard
                 </a>
 
-                <a href="{{ $url }}/"
-                   class="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">
-                    Chat Room
-                </a>
-
-                @if(owns(2))
-                    <a href="{{ $url }}/file-manager/home"
+                @foreach($ownedProducts as $product)
+                    @php
+                        $productUrl = $routeMap[$product->prev_addr] ?? $url.'/products/demo/'.$product->prev_addr;
+                    @endphp
+                    <a href="{{ $productUrl }}"
                        class="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">
-                        File Manager
+                        {{ $product->name }}
                     </a>
-                @endif
-
-                @if(owns(3))
-                    <a href="{{ $url }}/resumes"
-                       class="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">
-                        Resume Maker
-                    </a>
-                @endif
-
-                @if(owns(4))
-                    <a href="{{ $url }}/surveys"
-                       class="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">
-                        Survey Builder
-                    </a>
-                @endif
-
-                @if(owns(5))
-                    <a href="{{ $url }}/codes"
-                       class="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium">
-                        Code Reminder
-                    </a>
-                @endif
-
-{{--                <!-- More Dropdown -->--}}
-{{--                <div class="relative" x-data="{ dropdownOpen: false }">--}}
-{{--                    <button @click="dropdownOpen = !dropdownOpen"--}}
-{{--                            class="text-gray-700 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium flex items-center">--}}
-{{--                        More--}}
-{{--                        <svg class="ml-1 w-4 h-4" fill="currentColor" viewBox="0 0 20 20">--}}
-{{--                            <path fill-rule="evenodd"--}}
-{{--                                  d="M5.23 7.21a.75.75 0 011.06.02L10 11.293l3.71-4.06a.75.75 0 011.08 1.04l-4.25 4.64a.75.75 0 01-1.08 0L5.21 8.27a.75.75 0 01.02-1.06z"--}}
-{{--                                  clip-rule="evenodd" />--}}
-{{--                        </svg>--}}
-{{--                    </button>--}}
-
-{{--                    <div x-show="dropdownOpen" @click.away="dropdownOpen = false"--}}
-{{--                         class="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-50">--}}
-
-{{--                        @if(owns(6))--}}
-{{--                            <a href="{{ $url }}/expenses" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">--}}
-{{--                                Expense Tracker--}}
-{{--                            </a>--}}
-{{--                        @endif--}}
-
-{{--                        @if(owns(7))--}}
-{{--                            <a href="{{ $url }}/pdf-tools" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">--}}
-{{--                                PDF Tools--}}
-{{--                            </a>--}}
-{{--                        @endif--}}
-
-{{--                        @if(owns(8))--}}
-{{--                            <a href="{{ $url }}/meme-generator" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">--}}
-{{--                                Meme Generator--}}
-{{--                            </a>--}}
-{{--                        @endif--}}
-
-{{--                        @if(owns(9))--}}
-{{--                            <a href="{{ $url }}/scheduler" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">--}}
-{{--                                Scheduler--}}
-{{--                            </a>--}}
-{{--                        @endif--}}
-
-{{--                        @if(owns(10))--}}
-{{--                            <a href="{{ $url }}/mini-games" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">--}}
-{{--                                Mini Games--}}
-{{--                            </a>--}}
-{{--                        @endif--}}
-
-{{--                        @if(owns(11))--}}
-{{--                            <a href="{{ $url }}/task-list" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">--}}
-{{--                                Task List--}}
-{{--                            </a>--}}
-{{--                        @endif--}}
-
-{{--                        @if(owns(12))--}}
-{{--                            <a href="{{ $url }}/todo-app" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">--}}
-{{--                                Todo App--}}
-{{--                            </a>--}}
-{{--                        @endif--}}
-
-{{--                        @if(owns(13))--}}
-{{--                            <a href="{{ $url }}/word-lists" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">--}}
-{{--                                English & German Word Lists--}}
-{{--                            </a>--}}
-{{--                        @endif--}}
-{{--                    </div>--}}
-{{--                </div>--}}
+                @endforeach
             </div>
 
             <!-- Right User Dropdown -->
@@ -178,93 +99,25 @@
     <!-- Mobile Menu -->
     <div :class="{'block': open, 'hidden': !open}" class="hidden sm:hidden">
         <div class="px-2 pt-2 pb-3 space-y-1">
-
             <a href="{{ route('dashboard') }}"
                class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50">
                 Dashboard
             </a>
 
-            @if(owns(2))
-                <a href="{{ $url }}/files"
+            @foreach($ownedProducts as $product)
+                @php
+                    $productUrl = $routeMap[$product->prev_addr] ?? $url.'/products/demo/'.$product->prev_addr;
+                @endphp
+                <a href="{{ $productUrl }}"
                    class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50">
-                    File Manager
+                    {{ $product->name }}
                 </a>
-            @endif
-
-            @if(owns(3))
-                <a href="{{ $url }}/resumes"
-                   class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50">
-                    Resume Maker
-                </a>
-            @endif
-
-            @if(owns(4))
-                <a href="{{ $url }}/surveys"
-                   class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50">
-                    Survey Builder
-                </a>
-            @endif
-
-            @if(owns(5))
-                <a href="{{ $url }}/codes"
-                   class="block px-3 py-2 text-base font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-50">
-                    Code Reminder
-                </a>
-            @endif
-
-            @if(owns(6))
-                <a href="{{ $url }}/expenses" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50">
-                    Expense Tracker
-                </a>
-            @endif
-
-            @if(owns(7))
-                <a href="{{ $url }}/pdf-tools" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50">
-                    PDF Tools
-                </a>
-            @endif
-
-            @if(owns(8))
-                <a href="{{ $url }}/meme-generator" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50">
-                    Meme Generator
-                </a>
-            @endif
-
-            @if(owns(9))
-                <a href="{{ $url }}/scheduler" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50">
-                    Scheduler
-                </a>
-            @endif
-
-            @if(owns(10))
-                <a href="{{ $url }}/mini-games" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50">
-                    Mini Games
-                </a>
-            @endif
-
-            @if(owns(11))
-                <a href="{{ $url }}/task-list" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50">
-                    Task List
-                </a>
-            @endif
-
-            @if(owns(12))
-                <a href="{{ $url }}/todo-app" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50">
-                    Todo App
-                </a>
-            @endif
-
-            @if(owns(13))
-                <a href="{{ $url }}/word-lists" class="block px-3 py-2 text-base font-medium text-gray-700 hover:bg-gray-50">
-                    English & German Word Lists
-                </a>
-            @endif
+            @endforeach
 
             <a href="{{ route('profile.show') }}"
                class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:bg-gray-50">
                 Profile
             </a>
-
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit"
@@ -272,7 +125,6 @@
                     Logout
                 </button>
             </form>
-
         </div>
     </div>
 </nav>
